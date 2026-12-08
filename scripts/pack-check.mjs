@@ -4,7 +4,8 @@
 //
 // It packs the package exactly as `npm publish` would, checks what is in the tarball,
 // unpacks it into a fresh project's node_modules, and then:
-//   1. imports it from plain JavaScript and runs the README's example;
+//   1. imports it from plain JavaScript (an ES module) and runs the README's example;
+//   1b. loads it from CommonJS the way the README says to, with `await import(...)`;
 //   2. type-checks a TypeScript file that uses it, including a call that must be refused.
 // Nothing is sent anywhere. The temporary project is deleted afterwards.
 
@@ -28,6 +29,8 @@ need(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(manifest.version ?? ""), "the vers
 need(manifest.license === "Apache-2.0", "the licence is not Apache-2.0");
 need(Boolean(manifest.repository?.url), "no repository URL");
 need(manifest.exports?.["."]?.types && manifest.exports?.["."]?.default, 'exports["."] needs "types" and "default"');
+need(manifest.type === "module", 'the README says the package is an ES module; package.json needs "type": "module"');
+need(manifest.engines?.node === ">=22", 'the README says it needs Node 22 or newer; engines.node should be ">=22"');
 need(existsSync(join(ROOT, "dist", "index.js")), "dist/index.js is missing: run `npm run build` first");
 need(existsSync(join(ROOT, "dist", "index.d.ts")), "dist/index.d.ts is missing: run `npm run build` first");
 if (problems.length > 0) fail();
@@ -98,6 +101,29 @@ console.log("javascript consumer ok");
   );
   const js = run(process.execPath, ["use.mjs"], { cwd: project });
   need(js.status === 0 && js.stdout.includes("javascript consumer ok"), `the JavaScript consumer failed: ${(js.stderr || js.stdout).trim().slice(0, 400)}`);
+
+  // ---- 1b. CommonJS, as the README documents it: `await import(...)` ---------------------------
+  // The consumer's package.json says "type": "module", so a .cjs file is the way to get a
+  // CommonJS module here. The package is an ES module, so a CommonJS file loads it with a
+  // dynamic import, which is what the README tells CommonJS users to do.
+  writeFileSync(
+    join(project, "use.cjs"),
+    `const assert = require("node:assert/strict");
+(async () => {
+  const reserve = await import(${JSON.stringify(manifest.name)});
+  const account = { accountId: "GA...OWNER", balance: 20_000_100n, sellingLiabilities: 0n, subentryCount: 1, numSponsoring: 0, numSponsored: 0, baseReserve: 5_000_000n, signers: ["GB...B"] };
+  const plan = [{ id: "add-c", operations: [{ key: "GC...C", weight: 1 }] }];
+  assert.equal(reserve.minimumBalance(account), 15_000_000n);
+  assert.equal(reserve.checkPlan(account, plan).allAccepted, true);
+  const short = reserve.checkPlan({ ...account, balance: 20_000_099n }, plan);
+  assert.equal(short.transactions[0].outcome, "failed");
+  assert.throws(() => reserve.checkPlan({ ...account, balance: 20_000_100 }, plan), reserve.InputError);
+  console.log("commonjs consumer ok");
+})().catch((error) => { console.error(error); process.exit(1); });
+`,
+  );
+  const cjs = run(process.execPath, ["use.cjs"], { cwd: project });
+  need(cjs.status === 0 && cjs.stdout.includes("commonjs consumer ok"), `the CommonJS consumer failed: ${(cjs.stderr || cjs.stdout).trim().slice(0, 400)}`);
 
   // ---- 2. TypeScript, strict, with a call that has to be refused ------------------------------
   writeFileSync(
