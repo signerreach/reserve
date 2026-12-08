@@ -257,6 +257,14 @@ async function runSetup(spec, account, keyOf) {
     });
   }
   if (setup.kind === "data") {
+    // The case's signers first (each is a sub-entry too), then the data entries. Cases that
+    // only need data entries have no signers, so nothing changes for them.
+    if (spec.signers.length > 0) {
+      await sendSetup(account, [account], (b) => {
+        for (const name of spec.signers) b.addOperation(Operation.setOptions({ signer: { ed25519PublicKey: keyOf(name), weight: 1 } }));
+      });
+      log(`   signers: ${spec.signers.length}`);
+    }
     // A data entry is a sub-entry. At most 100 operations go in a transaction.
     for (let start = 0; start < setup.count; start += 100) {
       const end = Math.min(start + 100, setup.count);

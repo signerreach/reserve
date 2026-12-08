@@ -58,7 +58,9 @@ that is not a signer; a rollback across three operations; and the 20-signer limi
 
 Tier 3 (run with `--tier 3`): rules that were from the stellar-core source only. The
 1000 sub-entry limit, with 1000 and 999 data entries (building them takes ten
-transactions of 100 operations and about 500 Testnet lumens for each account); selling
+transactions of 100 operations and about 500 Testnet lumens for each account); both the
+20-signer limit and the 1000 sub-entry limit at once (`cap-both-limits`: 20 signers and 980
+data entries, then a 21st signer, to see which limit the network reports); selling
 liabilities, from a trust line to a throwaway issuer's asset and an offer to sell 0.1
 lumens that cannot match anything; and sponsorship, for the sponsoring account and for
 the sponsored one. The read-back check is strict about every figure a case promises

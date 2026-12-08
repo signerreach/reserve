@@ -130,6 +130,17 @@ export function buildCases(base = 5_000_000n, fee = 100n) {
   add3("sub999-short", "the same, one stroop short",
     { kind: "data", count: 999 }, { subentries: 999 }, min(999) + base + fee - 1n, lowReserve);
 
+  // Both limits at once: 20 signers and 1000 sub-entries (980 data entries and the 20 signers).
+  // A 21st signer hits the signer limit and the sub-entry limit together, and the network
+  // reports one of them. Which one is from the stellar-core source only so far; the library
+  // and SignerReach's specification say the signer limit comes first (R11).
+  push({ id: "cap-both-limits", tier: 3,
+    what: "20 signers and 1000 sub-entries at once, plenty of balance: which limit does the network report for a 21st signer? (source reading only)",
+    signers: names(20), setup: { kind: "data", count: 980 },
+    state: { subentries: 1000, selling: 0n, sponsoring: 0, sponsored: 0 },
+    target: min(1000) + base + 10n * fee, plan: [tx("add-d", [add("D")])],
+    spec: [{ outcome: "failed", reason: "too_many_signers" }] });
+
   // Selling liabilities: a trust line (1 sub-entry) and an offer to sell 0.1 XLM (1 sub-entry
   // and 1,000,000 stroops of selling liabilities) take that much of the available balance.
   const liabilities = 1_000_000n;
@@ -170,7 +181,8 @@ export function stateOf(spec) {
 /** The stroops of fees the account under test itself pays during setup. */
 export function setupFee(spec, fee = 100n) {
   if (spec.setup) {
-    const ops = { data: spec.setup.count, liabilities: 2, sponsor: 3, sponsored: 0 }[spec.setup.kind];
+    // A data setup also adds the case's signers, one operation each.
+    const ops = { data: spec.setup.count + spec.signers.length, liabilities: 2, sponsor: 3, sponsored: 0 }[spec.setup.kind];
     return fee * BigInt(ops);
   }
   return fee * BigInt(spec.signers.length);

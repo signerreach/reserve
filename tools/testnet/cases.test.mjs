@@ -29,7 +29,7 @@ describe("the case table", () => {
     assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
     assert.equal(cases.filter((c) => c.tier === 1).length, 28);
     assert.equal(cases.filter((c) => c.tier === 2).length, 5);
-    assert.equal(cases.filter((c) => c.tier === 3).length, 10);
+    assert.equal(cases.filter((c) => c.tier === 3).length, 11);
   });
 
   it("can be set up: every target covers the minimum balance of its final state, and starting balances are valid", () => {
@@ -47,7 +47,8 @@ describe("the case table", () => {
     for (const c of cases.filter((x) => x.tier === 3)) {
       const s = stateOf(c);
       const kind = c.setup.kind;
-      if (kind === "data") assert.equal(s.subentries, c.setup.count, c.id);
+      // Data entries, plus the case's signers when it has any (each signer is a sub-entry).
+      if (kind === "data") assert.equal(s.subentries, c.setup.count + c.signers.length, c.id);
       if (kind === "liabilities") {
         assert.equal(s.subentries, 2, c.id); // a trust line and an offer
         assert.equal(s.selling, c.setup.amount, c.id);
@@ -137,6 +138,26 @@ describe("the case table", () => {
     // The same reason at both ends, but not the same operation.
     assert.deepEqual(t2.atLowestCharge, { outcome: "failed", reason: "low_reserve", operationIndex: 1 });
     assert.deepEqual(t2.atWholeBid, { outcome: "failed", reason: "low_reserve", operationIndex: 0 });
+  });
+
+  it("cap-both-limits reaches 1000 sub-entries with 20 of them signers, so both limits apply to a 21st signer", () => {
+    const c = cases.find((x) => x.id === "cap-both-limits");
+    assert.equal(c.signers.length, 20);
+    assert.equal(c.setup.count + c.signers.length, 1000);
+    assert.equal(stateOf(c).subentries, 1000);
+    // The account pays for the signers as well as the data entries while it is set up.
+    assert.equal(setupFee(c), 100n * 1000n);
+    // The library puts the signer limit first (R11), and the case's expectation says the same.
+    const t = checkPlan(syntheticAccount(c), toLibraryPlan(c, keyOf)).transactions[0];
+    assert.equal(t.outcome, "failed");
+    assert.equal(t.reason, "too_many_signers");
+    assert.deepEqual(c.spec, [{ outcome: "failed", reason: "too_many_signers" }]);
+  });
+
+  it("a data setup without signers costs what it did before", () => {
+    const c = cases.find((x) => x.id === "sub1000-rich");
+    assert.equal(c.signers.length, 0);
+    assert.equal(setupFee(c), 100n * 1000n);
   });
 
   it("the undecided cases sit one reserve and 500 stroops above the minimum, so a bid of 1000 cannot be paid in full from the room above the reserve", () => {
