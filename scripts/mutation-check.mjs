@@ -51,6 +51,19 @@ const MUTANTS = [
   ["an own-key transaction is charged a fee", "plan.ts", "          shortfall: 0n,\n          operationIndex: atBid.operationIndex,\n        });\n        break;", "          shortfall: 0n,\n          operationIndex: atBid.operationIndex,\n        });\n        balanceAtBid -= fee;\n        balanceAtLowest -= lowest;\n        break;"],
   ["the own key is checked before the fee can be paid", "plan.ts", "  if (room < bid) return { kind: \"unaffordable\", shortfall: bid - room };\n  const own = tx.operations.findIndex((op) => op.key === account.accountId);\n  if (own !== -1) return { kind: \"own_key\", operationIndex: own };", "  const own = tx.operations.findIndex((op) => op.key === account.accountId);\n  if (own !== -1) return { kind: \"own_key\", operationIndex: own };\n  if (room < bid) return { kind: \"unaffordable\", shortfall: bid - room };"],
   ["the own key is only found in the first operation", "plan.ts", "const own = tx.operations.findIndex((op) => op.key === account.accountId);", "const own = tx.operations[0]?.key === account.accountId ? 0 : -1;"],
+  // Limits on one transaction and on an account, at their exact edges.
+  ["a transaction may hold only 99 operations", "plan.ts", "if (tx.operations.length > 100)", "if (tx.operations.length >= 100)"],
+  ["a transaction may hold 101 operations", "plan.ts", "if (tx.operations.length > 100)", "if (tx.operations.length > 101)"],
+  ["the largest legal fee is refused", "plan.ts", "tx.fee < 1n || tx.fee > MAX_FEE", "tx.fee < 1n || tx.fee >= MAX_FEE"],
+  ["a fee of 1 stroop is refused instead of unknown", "plan.ts", "tx.fee < 1n || tx.fee > MAX_FEE", "tx.fee <= 1n || tx.fee > MAX_FEE"],
+  ["the largest amount Stellar can hold is refused", "account.ts", "if (value > MAX_AMOUNT)", "if (value >= MAX_AMOUNT)"],
+  ["selling liabilities equal to the balance are refused", "account.ts", "if (account.sellingLiabilities > account.balance)", "if (account.sellingLiabilities >= account.balance)"],
+  ["a base reserve of 1 stroop is refused", "account.ts", "if (account.baseReserve < 1n)", "if (account.baseReserve <= 1n)"],
+  ["1000 sub-entries is refused", "account.ts", "if (account.subentryCount > SUB_ENTRY_LIMIT)", "if (account.subentryCount >= SUB_ENTRY_LIMIT)"],
+  ["20 additional signers is refused", "account.ts", "if (account.signers.length > MAX_ADDITIONAL_SIGNERS)", "if (account.signers.length >= MAX_ADDITIONAL_SIGNERS)"],
+  ["a sub-entry count equal to the signer count is refused", "account.ts", "if (account.subentryCount < account.signers.length)", "if (account.subentryCount <= account.signers.length)"],
+  ["sponsorship that leaves 0 reserved entries is refused", "account.ts", "2 + account.subentryCount + account.numSponsoring - account.numSponsored < 0", "2 + account.subentryCount + account.numSponsoring - account.numSponsored <= 0"],
+  ["a count of 4294967295 is refused", "account.ts", "value <= 4294967295", "value < 4294967295"],
 ];
 
 function runTests(dir, pattern) {

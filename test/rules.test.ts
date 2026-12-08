@@ -5,6 +5,7 @@ import {
   available,
   checkPlan,
   minimumBalance,
+  validateAccount,
   type Account,
   type Transaction,
 } from "../src/index.ts";
@@ -439,5 +440,102 @@ describe("refusing input Stellar could not hold", () => {
     const before = JSON.stringify(a, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
     checkPlan(a, [addD]);
     assert.equal(JSON.stringify(a, (_k, v) => (typeof v === "bigint" ? v.toString() : v)), before);
+  });
+});
+
+describe("limits on one transaction, at their exact edges", () => {
+  // A rich account, so that the balance never decides the result.
+  const rich = account({ balance: 99_999_999_999n });
+  const ops = (n: number) => Array.from({ length: n }, () => ({ key: "B", weight: 2 }));
+
+  it("100 operations is the most a transaction can hold, and its assumed fee is 10,000", () => {
+    const t = checkPlan(rich, [{ operations: ops(100) }]).transactions[0];
+    assert.equal(t?.outcome, "accepted");
+    assert.equal(t?.fee, 10_000n);
+  });
+
+  it("101 operations is refused", () => {
+    assert.throws(() => checkPlan(rich, [{ operations: ops(101) }]), InputError);
+  });
+
+  it("the largest legal fee, 4294967295 stroops, is accepted and used as given", () => {
+    const t = checkPlan(rich, [{ fee: 4294967295n, operations: ops(1) }]).transactions[0];
+    assert.equal(t?.outcome, "accepted");
+    assert.equal(t?.fee, 4294967295n);
+  });
+
+  it("one stroop above the largest legal fee is refused", () => {
+    assert.throws(() => checkPlan(rich, [{ fee: 4294967296n, operations: ops(1) }]), InputError);
+  });
+
+  it("the smallest legal fee, 1 stroop, is not an error: it is below the minimum, so unknown", () => {
+    const t = checkPlan(rich, [{ fee: 1n, operations: ops(1) }]).transactions[0];
+    assert.ok(t?.outcome === "unknown");
+    assert.equal(t.reason, "fee_below_assumed_minimum");
+  });
+
+  it("100 operations at a fee of 100 is below the minimum of 10,000, so unknown and not an error", () => {
+    const t = checkPlan(rich, [{ fee: 100n, operations: ops(100) }]).transactions[0];
+    assert.ok(t?.outcome === "unknown");
+    assert.equal(t.reason, "fee_below_assumed_minimum");
+  });
+});
+
+describe("account limits, at their exact edges", () => {
+  const MAX = 2n ** 63n - 1n;
+  const signers = (n: number) => Array.from({ length: n }, (_, i) => `S${i}`);
+  const accepts = (overrides: Partial<Account>) => assert.doesNotThrow(() => validateAccount(account(overrides)));
+  const refuses = (overrides: Partial<Account>, message: RegExp) =>
+    assert.throws(() => validateAccount(account(overrides)), (e: unknown) => e instanceof InputError && message.test(e.message));
+
+  it("the largest amount Stellar can hold is accepted, one more is refused", () => {
+    accepts({ balance: MAX });
+    refuses({ balance: MAX + 1n }, /signed 64-bit/);
+    accepts({ baseReserve: MAX });
+    refuses({ baseReserve: MAX + 1n }, /signed 64-bit/);
+  });
+
+  it("selling liabilities equal to the balance are accepted, one more is refused", () => {
+    accepts({ sellingLiabilities: 20_000_100n });
+    refuses({ sellingLiabilities: 20_000_101n }, /selling liabilities/);
+  });
+
+  it("a base reserve of 1 stroop is accepted, 0 is refused", () => {
+    accepts({ baseReserve: 1n });
+    refuses({ baseReserve: 0n }, /base reserve/);
+  });
+
+  it("1000 sub-entries is accepted, 1001 is refused", () => {
+    accepts({ subentryCount: 1000 });
+    refuses({ subentryCount: 1001 }, /above 1000/);
+  });
+
+  it("20 additional signers is accepted, 21 is refused", () => {
+    accepts({ signers: signers(20), subentryCount: 20 });
+    refuses({ signers: signers(21), subentryCount: 21 }, /at most 20/);
+  });
+
+  it("a sub-entry count equal to the number of signers is accepted, one fewer is refused", () => {
+    accepts({ signers: ["B"], subentryCount: 1 });
+    refuses({ signers: ["B"], subentryCount: 0 }, /below the number of additional signers/);
+  });
+
+  it("sponsorship that leaves exactly 0 reserved entries is accepted, -1 is refused", () => {
+    accepts({ subentryCount: 0, signers: [], numSponsored: 2 });
+    refuses({ subentryCount: 0, signers: [], numSponsored: 3 }, /negative number of reserved entries/);
+  });
+
+  it("a count is a whole number up to 4294967295: that is accepted, 4294967296, -1 and 1.5 are refused", () => {
+    accepts({ numSponsoring: 4294967295 });
+    refuses({ numSponsoring: 4294967296 }, /numSponsoring must be a whole number/);
+    refuses({ numSponsoring: -1 }, /numSponsoring must be a whole number/);
+    refuses({ numSponsoring: 1.5 }, /numSponsoring must be a whole number/);
+  });
+
+  it("the account's own key, a repeated signer and an empty key are refused as signers", () => {
+    refuses({ signers: ["A"], subentryCount: 1 }, /own key/);
+    refuses({ signers: ["B", "B"], subentryCount: 2 }, /listed twice/);
+    refuses({ signers: [""], subentryCount: 1 }, /non-empty string/);
+    refuses({ accountId: "" }, /accountId/);
   });
 });
