@@ -146,9 +146,9 @@ transaction, a fee outside 1 to 4294967295, or an amount that is not a `bigint`.
 |---|---|---|
 | Rule tests | The rules, at their boundaries, with numbers worked out from the specification | `test/rules.test.ts` |
 | Agreement vectors | That the library agrees with SignerReach's published binary, on 637 cases | `vectors/`, `test/vectors.test.ts` |
-| Bug injection | That the tests would notice a wrong rule: 33 deliberate bugs, all caught | `scripts/mutation-check.mjs` |
+| Bug injection | That the tests would notice a wrong rule: 45 deliberate bugs, all caught | `scripts/mutation-check.mjs` |
 | Testnet tool | That predictions match what the network does, with each prediction written before the plan is submitted | `tools/testnet/`, `docs/evidence/` |
-| Package check | That the packed package installs and works: it is unpacked into a scratch project, used from JavaScript and type-checked from TypeScript (including a call that must be refused), and it fails if source, tests or anything unreviewed would be published | `scripts/pack-check.mjs` |
+| Package check | That the packed package installs and works: it is unpacked into a scratch project, used from JavaScript, loaded from CommonJS with `await import(...)` as this README says, and type-checked from TypeScript (including a call that must be refused), and it fails if source, tests or anything unreviewed would be published | `scripts/pack-check.mjs` |
 | CI | The rule tests and agreement vectors on Node 22 and 24, the bug injection, the vectors regenerated from the published Linux binary, the package check on Node 22 and 24, and the Testnet tool's unit tests and dry run. The Testnet runs themselves are not run in CI | `.github/workflows/ci.yml` |
 
 `tools/testnet/compare.mjs` contains a helper that builds an `Account` from a Horizon account
@@ -322,8 +322,8 @@ available balance and code. These are two implementations of the same rules by t
 author. Agreement is a consistency check between them. **It is not independent verification
 against the network.**
 
-**What the bug injection means.** 33 deliberate bugs injected into the rules were all caught
-(`node scripts/mutation-check.mjs`). Bugs outside those 33 may not be.
+**What the bug injection means.** 45 deliberate bugs injected into the rules and into the input limits
+were all caught (`node scripts/mutation-check.mjs`). Bugs outside those 45 may not be.
 
 Known differences from the binary: for a fee below the minimum, the binary rejects the whole
 input and evaluates nothing, while this library evaluates the earlier transactions and stops
@@ -369,7 +369,7 @@ Node 22.18 or newer (it runs TypeScript directly).
 ```
 npm ci
 npm run typecheck
-npm test              # 39 rule tests + 637 agreement cases
+npm test              # 54 rule tests + 637 agreement cases
 npm run build
 npm run pack:check    # packs it, installs it in a scratch project, uses it from JS and TS
 node scripts/mutation-check.mjs
