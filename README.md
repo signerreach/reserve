@@ -296,7 +296,7 @@ Not every rule has the same level of evidence. This table says which is which.
 | The 1000th sub-entry is allowed; selling liabilities reduce the available balance by their amount; sponsorship moves the minimum by one reserve each way | **Observed on Testnet**, one exact-and-one-short pair of cases for each of the first two, and two pairs for sponsorship, one for each direction ([tier 3](docs/evidence/testnet-2026-11-28-tier3/README.md)) |
 | Which of the 20-signer limit and the 1000-sub-entry limit is checked first | **Source inspection only.** Not tested on any network |
 | Base reserves other than 5,000,000 stroops; sponsorship of more than one entry or of entries other than data entries | **Source inspection only.** Not tested on any network |
-| The charge is anywhere from 100 stroops for each operation to the whole bid (R13) | **Observed on Testnet only at the low end**: the network charged 100 for each operation in three cases (bids of 101 and 1000), the same in both runs. The upper end and everything between come from the stellar-core source. **Not observed:** a surge-priced ledger, or any case whose outcome depends on the charge, so the `unknown` result has not been exercised on a network. The three cases matched again with the 0.1.1 predictions on 2026-11-30 ([run](docs/evidence/testnet-2026-11-30/README.md)) |
+| The charge is anywhere from 100 stroops for each operation to the whole bid (R13) | **Observed on Testnet only at the low end**: the network charged 100 for each operation in three cases (bids of 101 and 1000), the same in both runs. The upper end and everything between come from the stellar-core source. **Not observed:** a surge-priced ledger. The three cases matched again with the 0.1.1 predictions on 2026-11-30 ([run](docs/evidence/testnet-2026-11-30/README.md)). On 2026-12-08 two bids whose outcome depends on the charge, the cases where the library says `unknown`, were run: the network took the lowest end both times, down to the failing operation ([run](docs/evidence/testnet-2026-12-08/README.md)). Two cases on one network state do not confirm the logic in general |
 | The account's own key as a signer is refused at submission and costs nothing (R15) | **Observed on Testnet**: two cases (adding and removing the key), the same two in both runs, which showed that 0.1.0 predicted the opposite. 0.1.1 was changed to match, so those two runs are not an independent check of the new prediction. The same two cases matched again on 2026-11-30 ([run](docs/evidence/testnet-2026-11-30/README.md)), which is a replication, not a blind test. The order of this check against the fee check is from the source only |
 
 SignerReach's specification still lists some of the tier-3 rules as source-only; it has not
@@ -356,8 +356,10 @@ rules, and this library follows it from 0.1.1.
 
 **What is still not known.** Both changes were run on Testnet on 2026-11-30 and matched
 (30 of 31 cases, none differed, one observation), but the cases are the ones that found the
-differences, so that is a replication and not a blind test, and no case made the new `unknown`
-result appear. The upper end of the fee range, and every charge between the two ends, rests on the stellar-core
+differences, so that is a replication and not a blind test. Two further cases on 2026-12-08, where
+the library says `unknown`, ran on Testnet and the network took the lowest end of the fee range both
+times ([run](docs/evidence/testnet-2026-12-08/README.md)); that is two observations on one network
+state. The upper end of the fee range, and every charge between the two ends, rests on the stellar-core
 source: no surge-priced ledger was observed. Whether the own-key check comes before or after
 the fee check, and before or after the authorization of later operations, is also from the
 source only; it changes which reason is reported, not whether the transaction is refused.
