@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a false accepted result or a crash on crafted input (private)
+    url: https://github.com/signerreach/reserve/security/advisories/new
+    about: Do not open a public issue for these. See SECURITY.md.

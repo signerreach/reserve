@@ -1,0 +1,49 @@
+name: Bug report
+description: A wrong result, an exception, or a confusing message.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. Please read this first.
+
+        - If `checkPlan` said `accepted` where the Stellar network would reject or fail the
+          transaction, or the library crashes or hangs on crafted input, **do not use this
+          form.** Report it privately, as described in
+          [SECURITY.md](https://github.com/signerreach/reserve/blob/main/SECURITY.md).
+        - **Never paste a private key, a seed or a signature.** None is needed here.
+  - type: checkboxes
+    id: not-security
+    attributes:
+      label: This is not a false accepted result or a crash on crafted input
+      options:
+        - label: I confirm this is not a false `accepted` result and not a crash or hang on crafted input.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release (for example 0.1.1) or the commit you built, and your Node version.
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: The account and the plan
+      description: The `Account` and the transactions you passed to `checkPlan`, with amounts in stroops. Remove anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you got
+      description: The result, or the exception and its message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: If you expected a different outcome, say why. A Testnet transaction hash or a link to the stellar-core source helps most.
+    validations:
+      required: true
