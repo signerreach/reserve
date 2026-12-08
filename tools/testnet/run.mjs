@@ -12,6 +12,7 @@
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { assertNoEvidenceThere } from "./evidence.mjs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Asset, Horizon, Keypair, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
@@ -190,6 +191,8 @@ assertTestnetEnvironment({
 
 const stamp = new Date().toISOString().slice(0, 10);
 const OUT = resolve(REPO, option("--out") ?? `docs/evidence/testnet-${stamp}`);
+// Before anything is funded or written: never truncate the record of an earlier run.
+assertNoEvidenceThere(OUT);
 mkdirSync(OUT, { recursive: true });
 const PREDICTIONS = `${OUT}/predictions.jsonl`;
 writeFileSync(PREDICTIONS, "");
