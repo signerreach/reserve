@@ -27,7 +27,7 @@ function syntheticAccount(spec) {
 describe("the case table", () => {
   it("has the cases of tiers 1, 2 and 3, with unique ids", () => {
     assert.equal(new Set(cases.map((c) => c.id)).size, cases.length);
-    assert.equal(cases.filter((c) => c.tier === 1).length, 26);
+    assert.equal(cases.filter((c) => c.tier === 1).length, 28);
     assert.equal(cases.filter((c) => c.tier === 2).length, 5);
     assert.equal(cases.filter((c) => c.tier === 3).length, 10);
   });
@@ -103,18 +103,47 @@ describe("the case table", () => {
         "fee-bid-1000-avail-999",
         "fee-bid-101-avail-100",
         "fee-bid-101-avail-101",
+        "fee-bid-1000-undecided",
+        "fee-bid-1000-undecided-two-ops",
         "fee-bid-below-minimum",
       ].sort(),
     );
   });
 
-  it("the below-minimum bid is the one case where the library says unknown", () => {
-    const c = cases.find((x) => x.id === "fee-bid-below-minimum");
-    const result = checkPlan(syntheticAccount(c), toLibraryPlan(c, keyOf));
-    assert.equal(result.transactions[0].outcome, "unknown");
-    for (const other of cases.filter((x) => x.id !== c.id)) {
+  it("the below-minimum bid and the two undecided bids are the only cases where the library says unknown", () => {
+    const unknownIds = ["fee-bid-below-minimum", "fee-bid-1000-undecided", "fee-bid-1000-undecided-two-ops"];
+    for (const id of unknownIds) {
+      const c = cases.find((x) => x.id === id);
+      const result = checkPlan(syntheticAccount(c), toLibraryPlan(c, keyOf));
+      assert.equal(result.transactions[0].outcome, "unknown", id);
+      assert.equal(result.complete, false, id);
+    }
+    for (const other of cases.filter((x) => !unknownIds.includes(x.id))) {
       const r = checkPlan(syntheticAccount(other), toLibraryPlan(other, keyOf));
       assert.ok(r.complete, `${other.id} should be fully evaluated`);
+    }
+  });
+
+  it("the undecided bids are unknown because the two ends of the fee range disagree (R13), and the two ends are the ones the issue names", () => {
+    const one = cases.find((x) => x.id === "fee-bid-1000-undecided");
+    const t1 = checkPlan(syntheticAccount(one), toLibraryPlan(one, keyOf)).transactions[0];
+    assert.equal(t1.reason, "fee_charge_changes_outcome");
+    assert.deepEqual(t1.atLowestCharge, { outcome: "accepted" });
+    assert.deepEqual(t1.atWholeBid, { outcome: "failed", reason: "low_reserve", operationIndex: 0 });
+
+    const two = cases.find((x) => x.id === "fee-bid-1000-undecided-two-ops");
+    const t2 = checkPlan(syntheticAccount(two), toLibraryPlan(two, keyOf)).transactions[0];
+    assert.equal(t2.reason, "fee_charge_changes_outcome");
+    // The same reason at both ends, but not the same operation.
+    assert.deepEqual(t2.atLowestCharge, { outcome: "failed", reason: "low_reserve", operationIndex: 1 });
+    assert.deepEqual(t2.atWholeBid, { outcome: "failed", reason: "low_reserve", operationIndex: 0 });
+  });
+
+  it("the undecided cases sit one reserve and 500 stroops above the minimum, so a bid of 1000 cannot be paid in full from the room above the reserve", () => {
+    for (const id of ["fee-bid-1000-undecided", "fee-bid-1000-undecided-two-ops"]) {
+      const c = cases.find((x) => x.id === id);
+      assert.equal(c.target, 15_000_000n + BASE + 500n, id);
+      assert.equal(c.plan[0].bid, 1000n, id);
     }
   });
 

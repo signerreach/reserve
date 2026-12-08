@@ -52,7 +52,8 @@ addresses, hashes and ledger numbers appear in the output.
 
 Tiers 1 and 2: the seven cases SignerReach recorded on 2026-11-23 as a baseline; the
 reserve boundary at other sub-entry counts; fee bids above the minimum (an
-observation); three operations; the account's own key as a signer; weight 0 for a key
+observation), including two bids whose outcome depends on the fee charged, for which the
+library says `unknown` and the run only records what the network did; three operations; the account's own key as a signer; weight 0 for a key
 that is not a signer; a rollback across three operations; and the 20-signer limit.
 
 Tier 3 (run with `--tier 3`): rules that were from the stellar-core source only. The

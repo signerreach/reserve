@@ -61,6 +61,18 @@ export function buildCases(base = 5_000_000n, fee = 100n) {
       signers: ["B"], target: min(1) + available, plan: [tx("reweight", [reweight("B", 2)], bid)] });
   }
 
+  // ---- Tier 1: a bid whose outcome depends on the fee the network charges (R13). Between
+  // the lowest charge (100 stroops for each operation) and the whole bid the plan comes out
+  // differently, so the library says `unknown`. Nothing is predicted: these record what the
+  // network did, so that a reader can see which end of the range it took. The library's
+  // result has never been run on a network before these cases.
+  push({ id: "fee-bid-1000-undecided", tier: 1, observeOnly: true,
+    what: "add a signer with a bid of 1000 and 500 stroops of room above the reserve: accepted if 100 is charged, failed if 1000 is",
+    signers: ["B"], target: min(1) + base + 500n, plan: [tx("add-d", [add("D")], 1000n)] });
+  push({ id: "fee-bid-1000-undecided-two-ops", tier: 1, observeOnly: true,
+    what: "add two signers with a bid of 1000: the two ends fail at different operations (1 at the lowest charge, 0 at the whole bid)",
+    signers: ["B"], target: min(1) + base + 500n, plan: [tx("add-d-e", [add("D"), add("E")], 1000n)] });
+
   // ---- Tier 1: a fee for three operations.
   for (const [available, expected] of [[299n, insufficient], [300n, accepted]]) {
     push({ id: `three-ops-avail-${available}`, tier: 1, what: `three operations, fee 300, ${available} available`,
