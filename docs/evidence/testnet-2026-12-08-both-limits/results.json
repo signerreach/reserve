@@ -1,0 +1,235 @@
+{
+  "info": {
+    "started_at": "2026-12-08T10:00:00.602Z",
+    "network_passphrase": "Test SDF Network ; September 2015",
+    "horizon_version": "30.0.1-6f7cff3903be1df4fb980a12910a1313c5d7d8dd",
+    "core_version": "stellar-core 30.0.0 (0e49751aa9ddf892302cca02cea7f3f5d97df9f1)",
+    "protocol_at_start": 30,
+    "first_ledger": 6140070,
+    "base_fee_stroops": "100",
+    "base_reserve_stroops": "5000000",
+    "tool_commit": "8742370048665f4dbe8e5afb9579682c09415923",
+    "tool_tree_clean": true,
+    "node": "v24.16.0",
+    "tiers": [
+      3
+    ],
+    "only": [
+      "cap-both-limits"
+    ],
+    "friendbot_status": 200,
+    "finished_at": "2026-12-08T10:01:19.535Z",
+    "last_ledger": 6140086,
+    "protocol_at_end": 30
+  },
+  "summary": {
+    "cases_run": 1,
+    "cases_selected": 1,
+    "match": [
+      "cap-both-limits"
+    ],
+    "differ": [],
+    "observed": [],
+    "unverified": [],
+    "unusable": []
+  },
+  "cases": [
+    {
+      "id": "cap-both-limits",
+      "tier": 3,
+      "what": "20 signers and 1000 sub-entries at once, plenty of balance: which limit does the network report for a 21st signer? (source reading only)",
+      "observe_only": false,
+      "target_balance": "5015001000",
+      "spec": [
+        {
+          "outcome": "failed",
+          "reason": "too_many_signers"
+        }
+      ],
+      "create": {
+        "hash": "d06acd4daa652d04306615895499b273a92809ec705dc5c82bbf3fdfa5068b5a",
+        "outcome": "accepted",
+        "ledger": 6140072,
+        "result_codes": null,
+        "record": {
+          "ledger": 6140072,
+          "created_at": "2026-12-08T10:00:09Z",
+          "successful": true,
+          "fee_charged": "100",
+          "max_fee": "100",
+          "operation_count": 1
+        }
+      },
+      "setup": {
+        "batches": 10
+      },
+      "account": "GBU4CEE7E2TSU6WBQHYSDIBO4KNXRY2746CK2NQTHMPHXATOBLEKXPHX",
+      "observed_before": {
+        "accountId": "GBU4CEE7E2TSU6WBQHYSDIBO4KNXRY2746CK2NQTHMPHXATOBLEKXPHX",
+        "balance": "5015001000",
+        "sellingLiabilities": "0",
+        "subentryCount": 1000,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "baseReserve": "5000000",
+        "signers": [
+          "GA7L266CNOXOSKMJXGYCTD6HA56VPH5UFA57GJUZRO6YYAV7NWVCAUWM",
+          "GABKK6QJVAHV2D7JB7UP6ALMBMUACIB6LNUB5V7TFXNGH2TKMTVA32KC",
+          "GAE5RGWBOFPHF2M7RCOOK2CE7FQNJPEN33YPY36S7IGJVSKDN77QGZCL",
+          "GAKVEZKWNNVZGUAZPG5AXLSBELQEY4ZBDJBB7B7QFTYU67U4E52GJJ3Q",
+          "GAMGNWFKGJNQDTTH4ZECZRT3XSMHTUT7QIPMRTKZ243YXZL47JRAVWGL",
+          "GANOQ5EI5PVDN7GXL34NU2T2PXETELFQDIV7N4WC52GRAQU3Y4EERHSG",
+          "GAQWN3CNU2LB442YSXYGRBBYBC5VQUAINDODWTWXDXA4C4KNX2CMS7L7",
+          "GAR3YO5ZWJ4F74CIZJ2IY2QNC24IOGUICOEUWZXXKUCDV3TJRA33FEB5",
+          "GBDAIJG4OJ7BDDFBFHXLLV7EKACFAZANEVYTW4WIJVZ44RPHGTA5XAG7",
+          "GBP7EYHPLUEBSCNGSCWUJ5IR3ADYBDAMYOYAUUDK3EWVRMZ66X7BMOIR",
+          "GBS5X5L63SHP4TDP3XF5YOI4VGGI5KE5W2243Q5XUBEP3O5ZSYJFDGYX",
+          "GBSYJS37PMJ4KZUEMIWJIL6BN3LDT6XSIA36BIEPYEMJLYL57DKBIVMJ",
+          "GCITJW5MRRQZH3OD2HL2VHGV4IAEZ4GNTNVRGYDJWG6DFQDUI5ZFHVAP",
+          "GCLHQ3DQBHKS4WUFFI6I3YYGC72QFBAAASFJGN4Y2EVQWSVUBFPBKKRP",
+          "GCLWV2NZ2QGGEOHJQJMMSIBL2NRN5AQRN6XQIHD62V5KYFKMOVVF4AKU",
+          "GCPH2JZSMVIOND6TB3MFVON3VX6QRFNIHL4SRDSWO6VB3N6AKOPYXTYN",
+          "GCUTK2EXLFXY4FPEUGNX2JTGWUDJCWTERAOCQ6P2VNZ6QCNUL2E2QPGR",
+          "GCXFGIJSDXCI5IEHNSRCPXMFT5UDV4TFDZET3N5FOXVJIWJNFOMDM4Z7",
+          "GD3E5A3RQRRECLMVEVL4MBK3PKFEVF7ANFRWF6DH6CESP44WWHKJS2ZY",
+          "GD4D62QH6XWABSI7MJYYYAURIMBG6T5D7SXDTSPEP6E77W24VAYHDM7O"
+        ]
+      },
+      "prediction": {
+        "transactions": [
+          {
+            "index": 0,
+            "id": "add-d",
+            "fee": "100",
+            "feeAssumed": true,
+            "availableBefore": "5001000",
+            "outcome": "failed",
+            "feeCharged": "100",
+            "reason": "too_many_signers",
+            "shortfall": "0",
+            "operationIndex": 0
+          }
+        ],
+        "account": {
+          "balance": "5015000900",
+          "subentryCount": 1000,
+          "signers": [
+            "GA7L266CNOXOSKMJXGYCTD6HA56VPH5UFA57GJUZRO6YYAV7NWVCAUWM",
+            "GABKK6QJVAHV2D7JB7UP6ALMBMUACIB6LNUB5V7TFXNGH2TKMTVA32KC",
+            "GAE5RGWBOFPHF2M7RCOOK2CE7FQNJPEN33YPY36S7IGJVSKDN77QGZCL",
+            "GAKVEZKWNNVZGUAZPG5AXLSBELQEY4ZBDJBB7B7QFTYU67U4E52GJJ3Q",
+            "GAMGNWFKGJNQDTTH4ZECZRT3XSMHTUT7QIPMRTKZ243YXZL47JRAVWGL",
+            "GANOQ5EI5PVDN7GXL34NU2T2PXETELFQDIV7N4WC52GRAQU3Y4EERHSG",
+            "GAQWN3CNU2LB442YSXYGRBBYBC5VQUAINDODWTWXDXA4C4KNX2CMS7L7",
+            "GAR3YO5ZWJ4F74CIZJ2IY2QNC24IOGUICOEUWZXXKUCDV3TJRA33FEB5",
+            "GBDAIJG4OJ7BDDFBFHXLLV7EKACFAZANEVYTW4WIJVZ44RPHGTA5XAG7",
+            "GBP7EYHPLUEBSCNGSCWUJ5IR3ADYBDAMYOYAUUDK3EWVRMZ66X7BMOIR",
+            "GBS5X5L63SHP4TDP3XF5YOI4VGGI5KE5W2243Q5XUBEP3O5ZSYJFDGYX",
+            "GBSYJS37PMJ4KZUEMIWJIL6BN3LDT6XSIA36BIEPYEMJLYL57DKBIVMJ",
+            "GCITJW5MRRQZH3OD2HL2VHGV4IAEZ4GNTNVRGYDJWG6DFQDUI5ZFHVAP",
+            "GCLHQ3DQBHKS4WUFFI6I3YYGC72QFBAAASFJGN4Y2EVQWSVUBFPBKKRP",
+            "GCLWV2NZ2QGGEOHJQJMMSIBL2NRN5AQRN6XQIHD62V5KYFKMOVVF4AKU",
+            "GCPH2JZSMVIOND6TB3MFVON3VX6QRFNIHL4SRDSWO6VB3N6AKOPYXTYN",
+            "GCUTK2EXLFXY4FPEUGNX2JTGWUDJCWTERAOCQ6P2VNZ6QCNUL2E2QPGR",
+            "GCXFGIJSDXCI5IEHNSRCPXMFT5UDV4TFDZET3N5FOXVJIWJNFOMDM4Z7",
+            "GD3E5A3RQRRECLMVEVL4MBK3PKFEVF7ANFRWF6DH6CESP44WWHKJS2ZY",
+            "GD4D62QH6XWABSI7MJYYYAURIMBG6T5D7SXDTSPEP6E77W24VAYHDM7O"
+          ],
+          "minimumBalance": "5010000000",
+          "available": "5000900"
+        },
+        "complete": true,
+        "allAccepted": false
+      },
+      "transactions": [
+        {
+          "id": "add-d",
+          "bid": null,
+          "submission": {
+            "hash": "5333ec45769fa72b4851519ce9d8c53ad262d0a0c67347ae3ad63158380dad2a",
+            "outcome": "failed_in_ledger",
+            "http_status": 400,
+            "result_codes": {
+              "transaction": "tx_failed",
+              "operations": [
+                "op_too_many_signers"
+              ]
+            },
+            "record": {
+              "ledger": 6140085,
+              "created_at": "2026-12-08T10:01:14Z",
+              "successful": false,
+              "fee_charged": "100",
+              "max_fee": "100",
+              "operation_count": 1
+            },
+            "absence_checks": 0
+          },
+          "network": {
+            "class": "failed",
+            "reason": "too_many_signers",
+            "operationIndex": 0,
+            "feeCharged": "100",
+            "balanceDelta": "100"
+          },
+          "comparison": {
+            "status": "match",
+            "diffs": [],
+            "feeInRange": false,
+            "library": {
+              "outcome": "failed",
+              "reason": "too_many_signers",
+              "operationIndex": 0,
+              "fee": "100",
+              "feeCharged": "100"
+            },
+            "network": {
+              "class": "failed",
+              "reason": "too_many_signers",
+              "operationIndex": 0,
+              "feeCharged": "100",
+              "balanceDelta": "100"
+            }
+          },
+          "spec_agrees_with_network": true
+        }
+      ],
+      "observed_after": {
+        "accountId": "GBU4CEE7E2TSU6WBQHYSDIBO4KNXRY2746CK2NQTHMPHXATOBLEKXPHX",
+        "balance": "5015000900",
+        "sellingLiabilities": "0",
+        "subentryCount": 1000,
+        "numSponsoring": 0,
+        "numSponsored": 0,
+        "baseReserve": "5000000",
+        "signers": [
+          "GA7L266CNOXOSKMJXGYCTD6HA56VPH5UFA57GJUZRO6YYAV7NWVCAUWM",
+          "GABKK6QJVAHV2D7JB7UP6ALMBMUACIB6LNUB5V7TFXNGH2TKMTVA32KC",
+          "GAE5RGWBOFPHF2M7RCOOK2CE7FQNJPEN33YPY36S7IGJVSKDN77QGZCL",
+          "GAKVEZKWNNVZGUAZPG5AXLSBELQEY4ZBDJBB7B7QFTYU67U4E52GJJ3Q",
+          "GAMGNWFKGJNQDTTH4ZECZRT3XSMHTUT7QIPMRTKZ243YXZL47JRAVWGL",
+          "GANOQ5EI5PVDN7GXL34NU2T2PXETELFQDIV7N4WC52GRAQU3Y4EERHSG",
+          "GAQWN3CNU2LB442YSXYGRBBYBC5VQUAINDODWTWXDXA4C4KNX2CMS7L7",
+          "GAR3YO5ZWJ4F74CIZJ2IY2QNC24IOGUICOEUWZXXKUCDV3TJRA33FEB5",
+          "GBDAIJG4OJ7BDDFBFHXLLV7EKACFAZANEVYTW4WIJVZ44RPHGTA5XAG7",
+          "GBP7EYHPLUEBSCNGSCWUJ5IR3ADYBDAMYOYAUUDK3EWVRMZ66X7BMOIR",
+          "GBS5X5L63SHP4TDP3XF5YOI4VGGI5KE5W2243Q5XUBEP3O5ZSYJFDGYX",
+          "GBSYJS37PMJ4KZUEMIWJIL6BN3LDT6XSIA36BIEPYEMJLYL57DKBIVMJ",
+          "GCITJW5MRRQZH3OD2HL2VHGV4IAEZ4GNTNVRGYDJWG6DFQDUI5ZFHVAP",
+          "GCLHQ3DQBHKS4WUFFI6I3YYGC72QFBAAASFJGN4Y2EVQWSVUBFPBKKRP",
+          "GCLWV2NZ2QGGEOHJQJMMSIBL2NRN5AQRN6XQIHD62V5KYFKMOVVF4AKU",
+          "GCPH2JZSMVIOND6TB3MFVON3VX6QRFNIHL4SRDSWO6VB3N6AKOPYXTYN",
+          "GCUTK2EXLFXY4FPEUGNX2JTGWUDJCWTERAOCQ6P2VNZ6QCNUL2E2QPGR",
+          "GCXFGIJSDXCI5IEHNSRCPXMFT5UDV4TFDZET3N5FOXVJIWJNFOMDM4Z7",
+          "GD3E5A3RQRRECLMVEVL4MBK3PKFEVF7ANFRWF6DH6CESP44WWHKJS2ZY",
+          "GD4D62QH6XWABSI7MJYYYAURIMBG6T5D7SXDTSPEP6E77W24VAYHDM7O"
+        ]
+      },
+      "state": {
+        "status": "match",
+        "diffs": []
+      },
+      "status": "match"
+    }
+  ]
+}
